@@ -21,7 +21,7 @@
 
 #render-page-breadcrumb(items: (("/", "首页"),))
 
-= 所有分类
+#html.h1("所有分类")
 
 #if all-categories.len() == 0 [
   #html.div(class: "error-block", {

@@ -1,43 +1,19 @@
 #import "html-guard.typ": html-guard
 
 #let make-nav(site-title, links, post-title: none) = if links != none {
-  let nav-lower-title = if post-title != none { post-title } else { site-title }
-
-  html.div(class: "nav-shell", {
-    html.nav({
-      html.elem("button", attrs: (
-        class: "nav-menu-switch",
-        type: "button",
-        "aria-label": "打开导航",
-      ))[]
-
-      html.a(class: "nav-title", href: "/", site-title)
-
-      html.div(class: "nav-body has-post-title", {
-        html.div(class: "nav-body-upper", {
-          html.div(class: "nav-body-upper-title", site-title)
-          html.div(class: "nav-body-upper-links", {
-            for (href, name) in links {
-              html.a(href: href, name)
-            }
-          })
-        })
-
-        html.div(class: "nav-body-lower", nav-lower-title)
-      })
-
-      html.elem("button", attrs: (
-        class: "nav-theme-switch",
-        type: "button",
-        "aria-label": "切换主题",
-      ))[]
+  html.nav(class: "masthead", {
+    html.a(class: "brand", href: "/", site-title)
+    html.div(class: "sections", id: "nav-sections", {
+      for (href, name) in links { html.a(href: href, name) }
     })
-
-    html.div(class: "nav-sidebar-backdrop")
-    html.aside(class: "nav-sidebar", {
-      for (href, name) in links {
-        html.a(class: "nav-sidebar-item", href: href, name)
-      }
+    if post-title != none {
+      html.a(class: "current-title", href: "#article-title", post-title)
+    }
+    html.div(class: "tools", {
+      html.elem("button", attrs: (class: "tool search-open", type: "button", "aria-label": "搜索文章", "aria-haspopup": "dialog", title: "搜索文章（/）"))
+      html.a(class: "tool github", href: "https://github.com/Mofusigil", title: "GitHub", aria-label: "GitHub", [])
+      html.elem("button", attrs: (class: "tool nav-theme-switch", type: "button", "aria-label": "切换主题"))
+      html.elem("button", attrs: (class: "tool menu-open", type: "button", "aria-controls": "nav-sections", "aria-expanded": "false", "aria-label": "展开导航"))
     })
   })
 }
@@ -52,7 +28,7 @@
   })
 }
 
-#let make-post-header(links, site-title, title) = context {
+#let make-post-header(links, site-title, title, date, category, category-path) = context {
   html-guard(() => {
     html.header({
       html.div(class: "site-header", {
@@ -62,7 +38,12 @@
 
     html.div(class: "post-header", {
       html.div(class: "post-header-inner", {
-        html.h1(title)
+        html.div(class: "byline", {
+          html.a(href: "/page/1/", "文章")
+          if category != "" { html.a(href: category-path, category) }
+          html.span(date)
+        })
+        html.h1(id: "article-title", title)
       })
     })
   })

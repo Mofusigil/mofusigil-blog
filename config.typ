@@ -6,21 +6,27 @@
 #let feed-enabled = site.siteUrl != ""
 
 #let footer-content = html-guard(() => {
-  html.div(class: "sigil-footer", {
-    html.div(class: "footer-signature", {
-      html.a(class: "footer-brand", href: "/", site.siteTitle)
-      html.p("在代码里探索，在文字里沉淀。")
+  html.div(class: "colophon", {
+    html.div(class: "signature", {
+      html.a(href: "/about/", {
+        html.elem("img", attrs: (src: "/assets/portrait.webp", alt: "", width: "42", height: "42", loading: "lazy"))
+        site.author
+      })
+      html.span("© " + datetime.today().display("[year]") + " · 用 Typst 写作")
     })
-    html.div(class: "footer-links", {
-      html.a(href: "/page/1/", "文字")
-      html.a(href: "/projects/", "项目")
-      html.a(href: "/about/", "关于")
-      if feed-enabled { html.a(href: "/rss.xml", "RSS ↗") }
+    html.div(class: "elsewhere", {
+      html.a(href: "/about/", "关于我")
+      html.a(href: "https://github.com/Mofusigil", "GitHub")
+      if feed-enabled { html.a(class: "rss", href: "/rss.xml", "RSS") }
     })
-    html.div(class: "footer-colophon", {
-      html.span("© " + datetime.today().display("[year]") + " " + site.author)
-      html.span("Built with Typst · Keep exploring.")
+  })
+  html.elem("dialog", attrs: (id: "search", "aria-label": "站内搜索"), {
+    html.div(class: "find-bar", {
+      html.elem("input", attrs: (type: "search", "aria-label": "搜索文章", placeholder: "搜索标题、摘要、分类或标签", autocomplete: "off"))
+      html.elem("button", attrs: (type: "button", class: "close-search", "aria-label": "关闭搜索"), "×")
     })
+    html.div(class: "find-status", role: "status")
+    html.div(class: "find-results")
   })
 })
 
@@ -45,7 +51,7 @@
   lang: "zh",
   header-links: (
     "/": "首页",
-    "/page/1/": "文字",
+    "/page/1/": "文章",
     "/projects/": "项目",
     "/archive/": "归档",
     "/about/": "关于",
@@ -72,16 +78,38 @@
   (templates.post)(..args)
 }
 
-#let section-heading(number, label, title, href: none, action: "查看全部 ↗") = {
-  html.div(class: "section-heading", {
-    html.div({
-      html.div(class: "eyebrow", number + " / " + label)
-      html.h2(title)
-    })
-    if href != none { html.a(class: "text-link", href: href, action) }
-  })
-}
+// The same seven results appear on the front page and in the biography.
+#let awards = (
+  (name: "2024 CCPC 全国邀请赛（山东）", medal: "金奖"),
+  (name: "第 21 届湖南省大学生程序设计竞赛", medal: "金奖"),
+  (name: "第 49 届 ICPC 亚洲区域赛（沈阳）", medal: "铜奖"),
+  (name: "第 50 届 ICPC 亚洲区域赛（上海）", medal: "铜奖"),
+  (name: "第 50 届 ICPC 亚洲区域赛（成都）", medal: "铜奖"),
+  (name: "第 10 届 CCPC 中国大学生程序设计竞赛（哈尔滨）", medal: "铜奖"),
+  (name: "2025 CCF 大学生计算机系统与程序设计竞赛决赛（CCSP）", medal: "铜奖"),
+)
 
-#let tech-labels(items) = html.div(class: "tech-labels", {
-  for item in items { html.span(item) }
-})
+#let render-post-list(posts, bounds) = {
+  if posts.len() == 0 { html.p("暂无文章") } else {
+    html.div(class: "posts-grid", {
+      for i in range(int(bounds.end-index), int(bounds.start-index) - 1, step: -1) {
+        let post = posts.at(i)
+        html.elem("div", attrs: (class: "post-card", "data-post-url": post.url), {
+          html.div(class: "byline", {
+            html.span(post.date)
+            if post.category != "" {
+              html.a(href: "/categories/" + query-category-slug-of(post.category) + "/", post.category)
+            }
+          })
+          html.h2(class: "post-title", html.a(class: "post-card-link", href: post.url, post.title))
+          html.p(class: "post-description", post.description)
+          if post.tags.len() > 0 {
+            html.div(class: "post-card-tags", {
+              for tag in post.tags { render-tag-link(tag, href: "/tags/" + query-tag-slug-of(tag) + "/") }
+            })
+          }
+        })
+      }
+    })
+  }
+}

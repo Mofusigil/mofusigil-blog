@@ -21,7 +21,7 @@
 
 #render-page-breadcrumb(items: (("/", "首页"),))
 
-= 文章归档
+#html.h1("文章归档")
 
 #if posts.len() == 0 {
   html.div(class: "error-block", {

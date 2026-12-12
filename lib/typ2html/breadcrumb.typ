@@ -4,7 +4,7 @@
   html-guard(() => {
     html.elem("nav", attrs: (
       class: "page-breadcrumb page-breadcrumb-md",
-      "aria-label": "Breadcrumb",
+      "aria-label": "页面路径",
     ), {
       html.ol(class: "page-breadcrumb-list", {
         for i in range(items.len()) {
@@ -16,7 +16,7 @@
             html.a(class: "page-breadcrumb-link", href: href, label)
           })
 
-          html.li(class: "page-breadcrumb-separator", "/")
+          if i + 1 < items.len() { html.li(class: "page-breadcrumb-separator", "/") }
         }
       })
     })

@@ -13,7 +13,11 @@ const apply = (theme) => {
 apply(stored() || (media.matches ? 'gray-90' : 'gray-10'));
 button?.addEventListener('click', () => {
   const theme = document.documentElement.getAttribute('data-theme') === 'gray-90' ? 'gray-10' : 'gray-90';
-  apply(theme);
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.startViewTransition(() => apply(theme));
+  } else {
+    apply(theme);
+  }
   try { localStorage.setItem(key, theme); } catch { /* Private browsing may block storage. */ }
 });
 media.addEventListener('change', () => { if (!stored()) apply(media.matches ? 'gray-90' : 'gray-10'); });

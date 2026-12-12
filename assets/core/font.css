@@ -1,1 +1,9 @@
-/* Local system fonts keep the blog independent of third-party font services. */
+/* A small local subset for the masthead and titles. Other glyphs use the
+   system's CJK serif. The full article text uses the system sans-serif. */
+@font-face {
+  font-family: "Sigil Ming";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/sigil-ming.woff2") format("woff2");
+}

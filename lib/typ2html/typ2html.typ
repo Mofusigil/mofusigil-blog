@@ -44,7 +44,7 @@
   })
 }
 
-#let render-meta(tags, category, date-string, tag-options: (:)) = context {
+#let render-meta(tags, tag-options: (:)) = context {
   html-guard(() => {
     html.div(class: "post-meta", {
       if tags != none and tags.len() != 0 {
@@ -55,16 +55,6 @@
               render-tag-link(tag, href: "/tags/" + query-tag-slug-of(tag) + "/", tag-options: tag-options)
             }
           })
-        })
-      }
-      html.div(class: "post-time", {
-        html.span(class: "post-time-desc", "日期")
-        html.span(date-string)
-      })
-      if category != none and category != "" {
-        html.div(class: "post-category", {
-          html.span(class: "post-category-desc", "分类")
-          html.a(class: "post-category-link", href: "/categories/" + query-category-slug-of(category) + "/", category)
         })
       }
     })
@@ -163,7 +153,7 @@
             html.script(type: "module", src: js-src)
           }
 
-          html.link(rel: "icon", type: "image/png", href: "/assets/sigil-logo.png")
+          html.link(rel: "icon", type: "image/svg+xml", href: "/assets/sigil.svg")
         })
 
         html.body({
@@ -293,7 +283,10 @@
       is-article: true,
       tags: tags,
       category: category,
-      header-node: make-post-header(header-links, site-title, title),
+      header-node: make-post-header(
+        header-links, site-title, title, date-string-localized, category,
+        "/categories/" + query-category-slug-of(category) + "/",
+      ),
       main-node: html-guard(() => {
         html.article({
           html.section({
@@ -301,7 +294,7 @@
               content
               render-footnotes()
             })
-            render-meta(tags, category, date-string-localized, tag-options: tag-options)
+            if tags.len() > 0 { render-meta(tags, tag-options: tag-options) }
             render-giscus(giscus-config)
           })
         })

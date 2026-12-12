@@ -19,7 +19,7 @@
 
 #render-page-breadcrumb(items: (("/", "首页"),))
 
-= 所有标签
+#html.h1("所有标签")
 
 #if all-tags.len() == 0 [
   #html.div(class: "error-block", {
